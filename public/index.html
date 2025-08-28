@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOP - Tutti Frutti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 3rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .connection-status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .disconnected {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .connecting {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .server-info {
+            background: rgba(79, 172, 254, 0.1);
+            border: 2px solid #4facfe;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(250, 112, 154, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .category-input label {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .category-input input {
+            border-radius: 0 0 8px 8px;
+            border-top: none;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e53e3e;
+            margin-bottom: 20px;
+        }
+
+        .countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            font-weight: bold;
+            color: #4facfe;
+            z-index: 1001;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .letter-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12rem;
+            font-weight: bold;
+            color: #fa709a;
+            z-index: 1001;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: pulse 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: translate(-50%, -50%) scale(1); }
+            to { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .players-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .player-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            text-align: center;
+            position: relative;
+        }
+
+        .player-card.host {
+            border-color: #4facfe;
+            background: linear-gradient(45deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+        }
+
+        .player-card.current-player {
+            border-color: #48bb78;
+            background: linear-gradient(45deg, rgba(72, 187, 120, 0.1) 0%, rgba(72, 187, 120, 0.1) 100%);
+        }
+
+        .submission-status {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #f7fafc;
+        }
+
+        .chat-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f7fafc;
+        }
+
+        .chat-message {
+            margin-bottom: 8px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            background: white;
+        }
+
+        .chat-message.system {
+            background: #e6fffa;
+            font-style: italic;
+            color: #2d3748;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .results-table th, .results-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .results-table th {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .voting-section {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .word-review {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .vote-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .vote-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .vote-valid {
+            background: #48bb78;
+            color: white;
+        }
+
+        .vote-invalid {
+            background: #f56565;
+            color: white;
+        }
+
+        .vote-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .review-progress {
+            text-align: center;
+            padding: 10px;
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #742a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-board {
+                grid-template-columns: 1fr;
+            }
+            
+            .countdown {
+                font-size: 4rem;
+            }
+            
+            .letter-display {
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Estado de conexión -->
+        <div id="connectionStatus" class="connection-status disconnected">
+            🔴 Desconectado del servidor
+        </div>
+
+        <!-- Pantalla principal -->
+        <div id="mainScreen" class="screen active">
+            <h1>🛑 STOP</h1>
+            <div class="server-info">
+                <h3>🌐 Conexión por IP Local</h3>
+                <p>Para jugar en red local, todos los jugadores deben conectarse a la misma dirección IP del servidor.</p>
+                <p><strong>Servidor:</strong> <span id="serverAddress">Conectando...</span></p>
+            </div>
+            <div class="menu-buttons">
+                <button class="btn-primary" onclick="showCreateRoom()" id="createBtn" disabled>Crear Partida</button>
+                <button class="btn-secondary" onclick="showJoinRoom()" id="joinBtn" disabled>Unirse a Partida</button>
+                <button class="btn-success" onclick="showInstructions()">Instrucciones</button>
+            </div>
+        </div>
+
+        <!-- Crear sala -->
+        <div id="createRoomScreen" class="screen">
+            <h2>Crear Nueva Partida</h2>
+            <div id="createRoomError" class="error-message" style="display: none;"></div>
+            <div class="form-group">
+                <label>Nombre del jugador:</label>
+                <input type="text" id="hostName" placeholder="Ingresa tu nombre">
+            </div>
+            <div class="form-group">
+                <label>Número de rondas:</label>
+                <select id="numRounds">
+                    <option value="3">3 rondas</option>
+                    <option value="5" selected>5 rondas</option>
+                    <option value="7">7 rondas</option>
+                    <option value="10">10 rondas</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Máximo de jugadores:</label>
+                <select id="maxPlayers">
+                    <option value="2">2 jugadores</option>
+                    <option value="4" selected>4 jugadores</option>
+                    <option value="6">6 jugadores</option>
+                    <option value="8">8 jugadores</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tiempo por ronda (minutos):</label>
+                <select id="timeLimit">
+                    <option value="0">Sin límite</option>
+                    <option value="2">2 minutos</option>
+                    <option value="3" selected>3 minutos</option>
+                    <option value="5">5 minutos</option>
+                </select>
+            </div>
+            <div class="menu-buttons">
+                <button class="btn-primary" onclick="createRoom()" id="createRoomBtn">Crear Sala</button>
+                <button class="btn-secondary" onclick="showMainScreen()">Volver</button>
+            </div>
+        </div>
+
+        <!-- Unirse a sala -->
+        <div id="joinRoomScreen" class="screen">
+            <h2>Unirse a Partida</h2>
+            <div id="joinRoomError" class="error-message" style="display: none;"></div>
+            <div class="form-group">
+                <label>Nombre del jugador:</label>
+                <input type="text" id="playerName" placeholder="Ingresa tu nombre">
+            </div>
+            <div class="form-group">
+                <label>Código de sala:</label>
+                <input type="text" id="roomCode" placeholder="Código de 4 dígitos" maxlength="4">
+            </div>
+            <div class="menu-buttons">
+                <button class="btn-primary" onclick="joinRoom()" id="joinRoomBtn">Unirse</button>
+                <button class="btn-secondary" onclick="showMainScreen()">Volver</button>
+            </div>
+        </div>
+
+        <!-- Sala de espera -->
+        <div id="waitingRoomScreen" class="screen">
+            <h2>Sala de Espera - Código: <span id="roomCodeDisplay"></span></h2>
+            
+            <div class="players-list" id="playersList">
+                <!-- Se llenan dinámicamente -->
+            </div>
+
+            <div class="chat-container" id="chatContainer">
+                <!-- Mensajes del chat -->
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="chatInput" placeholder="Escribe un mensaje..." onkeypress="sendChatMessage(event)">
+            </div>
+
+            <div class="menu-buttons" id="hostControls" style="display: none;">
+                <button class="btn-primary" onclick="startGame()" id="startGameBtn">Iniciar Juego</button>
+                <button class="btn-danger" onclick="leaveRoom()">Salir de Sala</button>
+            </div>
+
+            <div class="menu-buttons" id="playerControls">
+                <button class="btn-secondary" onclick="leaveRoom()">Salir de Sala</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de juego -->
+        <div id="gameScreen" class="screen">
+            <div class="timer" id="timer" style="display: none;"></div>
+            
+            <div class="submission-status" id="submissionStatus" style="display: none;">
+                <span id="submissionText">Esperando respuestas...</span>
+            </div>
+            
+            <h2>Ronda <span id="currentRound">1</span> - Letra: <span id="currentLetter">A</span></h2>
+            
+            <div class="game-board">
+                <div class="category-input">
+                    <label>Nombre</label>
+                    <input type="text" id="nombre" onkeyup="saveInput(this)">
+                </div>
+                <div class="category-input">
+                    <label>Apellido</label>
+                    <input type="text" id="apellido" onkeyup="saveInput(this)">
+                </div>
+                <div class="category-input">
+                    <label>Ciudad/País</label>
+                    <input type="text" id="ciudad" onkeyup="saveInput(this)">
+                </div>
+                <div class="category-input">
+                    <label>Fruto/Vegetal</label>
+                    <input type="text" id="fruto" onkeyup="saveInput(this)">
+                </div>
+                <div class="category-input">
+                    <label>Animal/Insecto</label>
+                    <input type="text" id="animal" onkeyup="saveInput(this)">
+                </div>
+                <div class="category-input">
+                    <label>Color</label>
+                    <input type="text" id="color" onkeyup="saveInput(this)">
+                </div>
+                <div class="category-input">
+                    <label>Cosa</label>
+                    <input type="text" id="cosa" onkeyup="saveInput(this)">
+                </div>
+            </div>
+
+            <div class="menu-buttons">
+                <button class="btn-primary" onclick="stopRound()" id="stopBtn">¡STOP!</button>
+                <button class="btn-secondary" onclick="submitAnswers()" id="submitBtn">Enviar Respuestas</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de revisión -->
+        <div id="reviewScreen" class="screen">
+            <h2>Revisión de Respuestas - Ronda <span id="reviewRound">1</span></h2>
+            
+            <div class="review-progress" id="reviewProgress">
+                Revisando respuestas...
+            </div>
+            
+            <div id="reviewContent">
+                <!-- Se llena dinámicamente con las respuestas para votar -->
+            </div>
+        </div>
+
+        <!-- Pantalla de resultados -->
+        <div id="resultsScreen" class="screen">
+            <h2>Resultados - Ronda <span id="resultsRound">1</span></h2>
+            
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Jugador</th>
+                        <th>Puntos Ronda</th>
+                        <th>Total</th>
+                        <th>Posición</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                    <!-- Se llena dinámicamente -->
+                </tbody>
+            </table>
+
+            <div class="menu-buttons" id="hostResultsControls" style="display: none;">
+                <button class="btn-primary" onclick="nextRound()" id="nextRoundBtn">Siguiente Ronda</button>
+               <button class="btn-success" onclick="showFinalResults()" id="finalResultsBtn" style="display: none;">Ver Resultados Finales</button>
+
+
+            </div>
+        </div>
+
+        <!-- Pantalla de resultados finales -->
+        <div id="finalResultsScreen" class="screen">
+            <h2>🏆 Resultados Finales 🏆</h2>
+            
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Posición</th>
+                        <th>Jugador</th>
+                        <th>Puntos Totales</th>
+                    </tr>
+                </thead>
+                <tbody id="finalResultsTableBody">
+                    <!-- Se llena dinámicamente -->
+                </tbody>
+            </table>
+
+            <div class="menu-buttons">
+               <button class="btn-primary" onclick="newGame()">Nueva Partida</button>
+                <button class="btn-secondary" onclick="showMainScreen()">Menú Principal</button>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de instrucciones -->
+    <div id="instructionsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeInstructions()">&times;</span>
+            <h2>📋 Instrucciones del Juego STOP</h2>
+            
+            <h3>🎯 Objetivo</h3>
+            <p>Completar todas las categorías con palabras que empiecen por la letra indicada en cada ronda.</p>
+            
+            <h3>📝 Categorías</h3>
+            <ul>
+                <li><strong>Nombre:</strong> Nombres propios de personas</li>
+                <li><strong>Apellido:</strong> Apellidos o nombres de familia</li>
+                <li><strong>Ciudad/País:</strong> Nombres de ciudades, países o lugares</li>
+                <li><strong>Fruto/Vegetal:</strong> Frutas, verduras o vegetales</li>
+                <li><strong>Animal/Insecto:</strong> Cualquier animal o insecto</li>
+                <li><strong>Color:</strong> Nombres de colores</li>
+                <li><strong>Cosa:</strong> Objetos, elementos o conceptos</li>
+            </ul>
+            
+            <h3>⚡ Cómo jugar</h3>
+            <ol>
+                <li>Conecta a la misma IP del servidor que otros jugadores</li>
+                <li>Crea una sala o únete con el código de 4 dígitos</li>
+                <li>Completa todas las categorías con palabras que empiecen por la letra</li>
+                <li>Vota sobre la validez de las respuestas de otros jugadores</li>
+            </ol>
+            
+            <h3>🏆 Puntuación</h3>
+            <ul>
+                <li><strong>100 puntos:</strong> Respuesta correcta y única</li>
+                <li><strong>50 puntos:</strong> Respuesta correcta pero repetida</li>
+                <li><strong>0 puntos:</strong> Respuesta incorrecta o vacía</li>
+            </ul>
+            
+            <h3>✅ Validación</h3>
+            <p>Después de cada ronda, los jugadores votan si las respuestas son válidas. Una respuesta necesita más del 50% de aprobación para ser válida.</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Estado del juego y conexión
+        let socket = null;
+        let isConnected = false;
+        
+        const gameState = {
+            currentScreen: 'mainScreen',
+            isHost: false,
+            roomCode: '',
+            currentPlayer: null,
+            players: [],
+            gameSettings: {},
+            currentRound: 1,
+            currentLetter: '',
+            gameTimer: null,
+            timeLeft: 0,
+            reviewData: [],
+            submittedAnswers: false
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            connectToServer();
+        });
+
+        // Conexión al servidor
+        function connectToServer() {
+            updateConnectionStatus('connecting');
+            
+            // Intentar conectar al servidor
+            socket = io();
+            
+            socket.on('connect', () => {
+                isConnected = true;
+                updateConnectionStatus('connected');
+                enableButtons();
+                
+                // Obtener información del servidor
+                document.getElementById('serverAddress').textContent = window.location.host;
+            });
+
+            socket.on('disconnect', () => {
+                isConnected = false;
+                updateConnectionStatus('disconnected');
+                disableButtons();
+            });
+
+            socket.on('connect_error', (error) => {
+                console.error('Error de conexión:', error);
+                updateConnectionStatus('disconnected');
+                disableButtons();
+            });
+
+            // Eventos del juego
+            setupSocketEvents();
+        }
+
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.className = `connection-status ${status}`;
+            
+            switch(status) {
+                case 'connected':
+                    statusEl.innerHTML = '🟢 Conectado al servidor';
+                    break;
+                case 'connecting':
+                    statusEl.innerHTML = '🟡 Conectando al servidor...';
+                    break;
+                case 'disconnected':
+                    statusEl.innerHTML = '🔴 Desconectado del servidor';
+                    break;
+            }
+        }
+
+        function enableButtons() {
+            document.getElementById('createBtn').disabled = false;
+            document.getElementById('joinBtn').disabled = false;
+        }
+
+        function disableButtons() {
+            document.getElementById('createBtn').disabled = true;
+            document.getElementById('joinBtn').disabled = true;
+        }
+
+        // Configuración de eventos del socket
+        function setupSocketEvents() {
+            // Eventos de sala
+            socket.on('room-created', (data) => {
+                if (data.success) {
+                    gameState.isHost = true;
+                    gameState.roomCode = data.roomCode;
+                    gameState.currentPlayer = data.player;
+                    gameState.gameSettings = data.settings;
+                    showWaitingRoom();
+                } else {
+                    showError('createRoomError', data.error);
+                }
+            });
+
+            socket.on('room-joined', (data) => {
+                if (data.success) {
+                    gameState.isHost = false;
+                    gameState.roomCode = data.roomCode;
+                    gameState.currentPlayer = data.player;
+                    gameState.gameSettings = data.settings;
+                    gameState.players = data.players;
+                    
+                    showWaitingRoom();
+                    
+                    // Mostrar mensajes de chat existentes
+                    data.chatMessages.forEach(msg => {
+                        addChatMessage(msg.sender, msg.message, msg.isSystem);
+                    });
+                } else {
+                    showError('joinRoomError', data.error);
+                }
+            });
+
+            socket.on('players-updated', (players) => {
+                gameState.players = players;
+                updatePlayersList();
+            });
+
+            socket.on('chat-message', (data) => {
+                addChatMessage(data.sender, data.message, data.isSystem);
+            });
+
+            socket.on('kicked-from-room', () => {
+                alert('Has sido expulsado de la sala');
+                showMainScreen();
+            });
+
+            // Eventos de juego
+            socket.on('game-started', (data) => {
+                gameState.currentRound = data.currentRound;
+                socket.emit('start-round'); // El host inicia automáticamente la primera ronda
+            });
+
+            socket.on('round-started', (data) => {
+                gameState.currentRound = data.round;
+                gameState.currentLetter = data.letter;
+                
+                showCountdown(() => {
+                    showLetter(() => {
+                        showScreen('gameScreen');
+                        startRound();
+                        
+                        if (data.timeLimit > 0) {
+                            startGameTimer(data.timeLimit);
+                        }
+                    });
+                });
+            });
+
+            socket.on('player-submitted', (data) => {
+                updateSubmissionStatus(data.submitted, data.total);
+            });
+
+            socket.on('review-phase-started', (data) => {
+                gameState.reviewData = data.reviewData;
+                showReviewScreen();
+            });
+
+            socket.on('vote-submitted', (data) => {
+                updateVoteResult(data);
+            });
+
+            socket.on('round-results', (data) => {
+                showResults(data);
+            });
+
+            socket.on('game-finished', (data) => {
+                showFinalResults(data.finalRanking);
+            });
+
+            socket.on('game-error', (data) => {
+                alert('Error del juego: ' + data.error);
+            });
+        }
+
+        // Navegación entre pantallas
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            gameState.currentScreen = screenId;
+        }
+
+        function showMainScreen() {
+            showScreen('mainScreen');
+            resetGameState();
+        }
+
+        function showCreateRoom() {
+            if (!isConnected) {
+                alert('Debes estar conectado al servidor para crear una partida');
+                return;
+            }
+            showScreen('createRoomScreen');
+        }
+
+        function showJoinRoom() {
+            if (!isConnected) {
+                alert('Debes estar conectado al servidor para unirse a una partida');
+                return;
+            }
+            showScreen('joinRoomScreen');
+        }
+
+        function showInstructions() {
+            document.getElementById('instructionsModal').style.display = 'block';
+        }
+
+        function closeInstructions() {
+            document.getElementById('instructionsModal').style.display = 'none';
+        }
+
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Creación y unión a salas
+        function createRoom() {
+            const hostName = document.getElementById('hostName').value.trim();
+            if (!hostName) {
+                showError('createRoomError', 'Por favor ingresa tu nombre');
+                return;
+            }
+
+            const settings = {
+                rounds: parseInt(document.getElementById('numRounds').value),
+                maxPlayers: parseInt(document.getElementById('maxPlayers').value),
+                timeLimit: parseInt(document.getElementById('timeLimit').value)
+            };
+
+            socket.emit('create-room', { hostName, settings });
+        }
+
+        function joinRoom() {
+            const playerName = document.getElementById('playerName').value.trim();
+            const roomCode = document.getElementById('roomCode').value.trim();
+
+            if (!playerName) {
+                showError('joinRoomError', 'Por favor ingresa tu nombre');
+                return;
+            }
+
+            if (!roomCode || roomCode.length !== 4) {
+                showError('joinRoomError', 'Por favor ingresa un código válido de 4 dígitos');
+                return;
+            }
+
+            socket.emit('join-room', { playerName, roomCode });
+        }
+
+        // Sala de espera
+        function showWaitingRoom() {
+            showScreen('waitingRoomScreen');
+            document.getElementById('roomCodeDisplay').textContent = gameState.roomCode;
+            
+            updatePlayersList();
+            
+            if (gameState.isHost) {
+                document.getElementById('hostControls').style.display = 'block';
+                document.getElementById('playerControls').style.display = 'none';
+            } else {
+                document.getElementById('hostControls').style.display = 'none';
+                document.getElementById('playerControls').style.display = 'block';
+            }
+        }
+
+        function updatePlayersList() {
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = '';
+
+            gameState.players.forEach(player => {
+                const playerCard = document.createElement('div');
+                let cardClass = 'player-card';
+                
+                if (player.isHost) cardClass += ' host';
+                if (player.id === gameState.currentPlayer.id) cardClass += ' current-player';
+                
+                playerCard.className = cardClass;
+                playerCard.innerHTML = `
+                    <h3>${player.name}</h3>
+                    <p>${player.isHost ? '👑 Anfitrión' : '👤 Jugador'}</p>
+                    ${player.id === gameState.currentPlayer.id ? '<p>🟢 Tú</p>' : ''}
+                    ${gameState.isHost && !player.isHost ? '<button class="btn-danger" onclick="kickPlayer(\'' + player.id + '\')">Expulsar</button>' : ''}
+                `;
+                playersList.appendChild(playerCard);
+            });
+        }
+
+        function addChatMessage(sender, message, isSystem = false) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isSystem ? 'system' : ''}`;
+            messageDiv.innerHTML = `<strong>${sender}:</strong> ${message}`;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function sendChatMessage(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('chatInput');
+                const message = input.value.trim();
+                if (message) {
+                    socket.emit('chat-message', { message });
+                    input.value = '';
+                }
+            }
+        }
+
+        function kickPlayer(playerId) {
+            if (confirm('¿Estás seguro de que quieres expulsar a este jugador?')) {
+                socket.emit('kick-player', { playerId });
+            }
+        }
+
+        function leaveRoom() {
+            if (confirm('¿Estás seguro de que quieres salir de la sala?')) {
+                socket.disconnect();
+                socket.connect();
+                showMainScreen();
+            }
+        }
+
+        function startGame() {
+            if (gameState.players.length < 2) {
+                alert('Se necesitan al menos 2 jugadores para comenzar');
+                return;
+            }
+            socket.emit('start-game');
+        }
+
+        // Juego
+        function showCountdown(callback) {
+            const countdownDiv = document.createElement('div');
+            countdownDiv.className = 'countdown';
+            document.body.appendChild(countdownDiv);
+            
+            let count = 5;
+            countdownDiv.textContent = count;
+            
+            const countInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownDiv.textContent = count;
+                } else {
+                    countdownDiv.textContent = '¡GO!';
+                    setTimeout(() => {
+                        clearInterval(countInterval);
+                        document.body.removeChild(countdownDiv);
+                        callback();
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function showLetter(callback) {
+            const letterDiv = document.createElement('div');
+            letterDiv.className = 'letter-display';
+            letterDiv.textContent = gameState.currentLetter;
+            document.body.appendChild(letterDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(letterDiv);
+                callback();
+            }, 5000);
+        }
+
+        function startRound() {
+            document.getElementById('currentRound').textContent = gameState.currentRound;
+            document.getElementById('currentLetter').textContent = gameState.currentLetter;
+            clearInputs();
+
+            // 🔥 Reiniciar estado
+            gameState.submittedAnswers = false;
+
+            document.getElementById('submissionStatus').style.display = 'block';
+            updateSubmissionStatus(0, gameState.players.length);
+
+            // 🔥 Habilitar botones
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+
+            // 🔥 Habilitar inputs para todos
+            const inputs = document.querySelectorAll('.game-board input');
+            inputs.forEach(input => {
+                input.value = '';
+                input.disabled = false;
+            });
+        }
+
+
+
+        function startGameTimer(minutes) {
+            gameState.timeLeft = minutes * 60;
+            document.getElementById('timer').style.display = 'block';
+            
+            gameState.gameTimer = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.gameTimer);
+                    submitAnswers();
+                }
+            }, 1000);
+            
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameState.timeLeft / 60);
+            const seconds = gameState.timeLeft % 60;
+            const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').textContent = `⏰ ${display}`;
+            
+            if (gameState.timeLeft <= 30) {
+                document.getElementById('timer').style.color = '#e53e3e';
+            } else if (gameState.timeLeft <= 60) {
+                document.getElementById('timer').style.color = '#ed8936';
+            }
+        }
+
+        function updateSubmissionStatus(submitted, total) {
+            const statusText = `${submitted}/${total} jugadores han enviado sus respuestas`;
+            document.getElementById('submissionText').textContent = statusText;
+        }
+
+        function saveInput(inputElement) {
+            inputElement.value = inputElement.value.toLowerCase();
+        }
+
+        function clearInputs() {
+            const inputs = ['nombre', 'apellido', 'ciudad', 'fruto', 'animal', 'color', 'cosa'];
+            inputs.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+        }
+
+            function stopRound() {
+                const inputs = ['nombre', 'apellido', 'ciudad', 'fruto', 'animal', 'color', 'cosa'];
+                const filled = inputs.filter(id => document.getElementById(id).value.trim() !== '').length;
+
+                if (filled < 5) {
+                    alert("Debes completar al menos 5 de las 7 categorías para poder detener la ronda.");
+                    return;
+                }
+
+                // Enviar aviso al servidor
+                socket.emit('stop-round');
+
+                // También mandamos nuestras respuestas al servidor (por si no lo habíamos hecho)
+                const answers = {};
+                inputs.forEach(id => {
+                    answers[id] = document.getElementById(id).value.trim().toLowerCase();
+                });
+                socket.emit('force-answers', { answers });
+
+                // Deshabilitar botones
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+
+                alert("¡Has detenido la ronda! Se recogerán automáticamente las respuestas de todos los jugadores.");
+            }
+
+
+
+        function submitAnswers() {
+            if (gameState.submittedAnswers) return;
+            
+            if (gameState.gameTimer) {
+                clearInterval(gameState.gameTimer);
+            }
+            
+            const categories = ['nombre', 'apellido', 'ciudad', 'fruto', 'animal', 'color', 'cosa'];
+            const answers = {};
+            
+            categories.forEach(category => {
+                answers[category] = document.getElementById(category).value.trim().toLowerCase();
+            });
+            
+            socket.emit('submit-answers', { answers });
+            gameState.submittedAnswers = true;
+            
+            // Deshabilitar botones
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            
+            // Mostrar mensaje de espera
+            const inputs = document.querySelectorAll('.game-board input');
+            inputs.forEach(input => input.disabled = true);
+        }
+
+        // Revisión
+        function showReviewScreen() {
+            showScreen('reviewScreen');
+            document.getElementById('reviewRound').textContent = gameState.currentRound;
+            displayReviewItems();
+        }
+
+        function displayReviewItems() {
+            const reviewContent = document.getElementById('reviewContent');
+            reviewContent.innerHTML = '';
+            
+            if (gameState.reviewData.length === 0) {
+                reviewContent.innerHTML = '<p class="loading">No hay respuestas para revisar...</p>';
+                return;
+            }
+            
+            gameState.reviewData.forEach((item, index) => {
+                const playersNames = item.players.map(p => p.name).join(', ');
+                
+                const reviewDiv = document.createElement('div');
+                reviewDiv.className = 'voting-section';
+                reviewDiv.innerHTML = `
+                    <h3>Categoría: ${item.category.toUpperCase()}</h3>
+                    <div class="word-review">
+                        <div>
+                            <strong>Respuesta:</strong> "${item.answer}"<br>
+                            <strong>Jugador(es):</strong> ${playersNames}
+                        </div>
+                        <div class="vote-buttons">
+                            <button class="vote-btn vote-valid" onclick="submitVote('${item.id}', true)" id="valid_${item.id}">
+                                ✓ Válida
+                            </button>
+                            <button class="vote-btn vote-invalid" onclick="submitVote('${item.id}', false)" id="invalid_${item.id}">
+                                ✗ Inválida
+                            </button>
+                        </div>
+                    </div>
+                    <div id="result_${item.id}" class="vote-result" style="margin-top: 10px;">
+                        <em>Esperando tu voto...</em>
+                    </div>
+                `;
+                reviewContent.appendChild(reviewDiv);
+            });
+        }
+
+        function submitVote(reviewId, isValid) {
+            socket.emit('submit-vote', { reviewId, isValid });
+            
+            // Deshabilitar botones de este item
+            document.getElementById(`valid_${reviewId}`).disabled = true;
+            document.getElementById(`invalid_${reviewId}`).disabled = true;
+            
+            // Mostrar voto enviado
+            document.getElementById(`result_${reviewId}`).innerHTML = 
+                `<em>Tu voto: ${isValid ? '✓ Válida' : '✗ Inválida'} - Esperando otros votos...</em>`;
+        }
+
+        function updateVoteResult(data) {
+            const resultDiv = document.getElementById(`result_${data.reviewId}`);
+            if (!resultDiv) return;
+            
+            const { votes, isValid, votedCount, totalVoters } = data;
+            
+            let statusText = `Votos: ${votes.valid} a favor, ${votes.invalid} en contra (${votedCount}/${totalVoters})`;
+            
+            if (isValid !== null) {
+                statusText += `<br><strong>Resultado: ${isValid ? '✅ VÁLIDA' : '❌ INVÁLIDA'}</strong>`;
+                resultDiv.style.padding = '10px';
+                resultDiv.style.borderRadius = '8px';
+                resultDiv.style.background = isValid ? '#c6f6d5' : '#fed7d7';
+                resultDiv.style.color = isValid ? '#22543d' : '#742a2a';
+            }
+            
+            resultDiv.innerHTML = statusText;
+        }
+
+        // Resultados
+        function showResults(data) {
+            showScreen('resultsScreen');
+            document.getElementById('resultsRound').textContent = gameState.currentRound;
+
+            const tableBody = document.getElementById('resultsTableBody');
+            tableBody.innerHTML = '';
+
+            // Ordenar jugadores por puntuación total
+            const sortedPlayers = data.players.sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+
+            sortedPlayers.forEach((player, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${player.name}</td>
+                    <td>${player.roundScore || 0}</td>
+                    <td>${player.totalScore || 0}</td>
+                    <td>${index + 1}°</td>
+                `;
+                
+                if (player.id === gameState.currentPlayer.id) {
+                    row.style.background = 'rgba(72, 187, 120, 0.1)';
+                    row.style.fontWeight = 'bold';
+                }
+                
+                tableBody.appendChild(row);
+            });
+
+            // Mostrar controles del host
+            if (gameState.isHost) {
+                document.getElementById('hostResultsControls').style.display = 'block';
+                
+                if (data.isGameFinished) {
+                    document.getElementById('nextRoundBtn').style.display = 'none';
+                    document.getElementById('finalResultsBtn').style.display = 'inline-block';
+                } else {
+                    document.getElementById('nextRoundBtn').style.display = 'inline-block';
+                    document.getElementById('finalResultsBtn').style.display = 'none';
+                }
+            }
+        }
+
+        function nextRound() {
+            socket.emit('next-round');
+        }
+
+        function showFinalResults(finalRanking) {
+            showScreen('finalResultsScreen');
+
+            const tableBody = document.getElementById('finalResultsTableBody');
+            tableBody.innerHTML = '';
+
+            finalRanking.forEach((player, index) => {
+                const row = document.createElement('tr');
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}°`;
+                
+                row.innerHTML = `
+                    <td>${medal}</td>
+                    <td>${player.name}</td>
+                    <td>${player.totalScore || 0}</td>
+                `;
+                
+                if (index === 0) {
+                    row.style.background = 'linear-gradient(45deg, #ffd700, #ffed4e)';
+                    row.style.fontWeight = 'bold';
+                }
+                
+                if (player.id === gameState.currentPlayer.id) {
+                    row.style.border = '3px solid #4facfe';
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function newGame() {
+            if (confirm('¿Quieres crear una nueva partida?')) {
+                showMainScreen();
+            }
+        }
+
+        // Funciones auxiliares
+        function resetGameState() {
+            if (gameState.gameTimer) {
+                clearInterval(gameState.gameTimer);
+                gameState.gameTimer = null;
+            }
+
+            gameState.isHost = false;
+            gameState.roomCode = '';
+            gameState.currentPlayer = null;
+            gameState.players = [];
+            gameState.currentRound = 1;
+            gameState.currentLetter = '';
+            gameState.timeLeft = 0;
+            gameState.reviewData = [];
+            gameState.submittedAnswers = false;
+
+            // Limpiar elementos del DOM
+            document.getElementById('timer').style.display = 'none';
+            document.getElementById('submissionStatus').style.display = 'none';
+            document.getElementById('chatContainer').innerHTML = '';
+            
+            // Rehabilitar inputs
+            const inputs = document.querySelectorAll('.game-board input');
+            inputs.forEach(input => input.disabled = false);
+        }
+
+        // Atajos de teclado
+        document.addEventListener('keydown', function(event) {
+            if (gameState.currentScreen === 'gameScreen' && !gameState.submittedAnswers) {
+                if (event.key === 'Enter' && event.ctrlKey) {
+                    submitAnswers();
+                } else if (event.key === 'Escape') {
+                    stopRound();
+                }
+            }
+        });
+
+        // Validación de entrada en tiempo real
+        document.addEventListener('input', function(event) {
+            if (event.target.matches('.game-board input')) {
+                const letter = gameState.currentLetter.toLowerCase();
+                const value = event.target.value.toLowerCase();
+                
+                if (value && !value.startsWith(letter)) {
+                    event.target.style.borderColor = '#f56565';
+                    event.target.style.background = '#fed7d7';
+                } else {
+                    event.target.style.borderColor = '#e2e8f0';
+                    event.target.style.background = 'white';
+                }
+            }
+        });
+
+        // Cerrar modal al hacer clic fuera
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('instructionsModal');
+            if (event.target === modal) {
+                closeInstructions();
+            }
+        });
+
+        // Manejo de reconexión automática
+        function handleReconnection() {
+            if (!isConnected) {
+                console.log('Intentando reconectar...');
+                setTimeout(() => {
+                    if (socket && !isConnected) {
+                        socket.connect();
+                    }
+                }, 3000);
+            }
+        }
+
+        setInterval(handleReconnection, 5000);
+
+        // Notificaciones del sistema
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: bold;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            switch(type) {
+                case 'success':
+                    notification.style.background = '#48bb78';
+                    break;
+                case 'error':
+                    notification.style.background = '#f56565';
+                    break;
+                case 'warning':
+                    notification.style.background = '#ed8936';
+                    break;
+                default:
+                    notification.style.background = '#4299e1';
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 4000);
+        }
+
+        // Estilo para animación de notificación
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+
+          // Pide al servidor el ranking final (si el cliente no lo recibió automáticamente)
+        function requestFinalResults() {
+            if (!socket) return;
+            socket.emit('request-final-ranking');
+        }
+
+        // Llamada del host para redirigir a todos después de ver resultados
+        function hostEndGameAction(action) {
+            if (!socket) return;
+            // action: 'menu' o 'new'
+            socket.emit('end-game-action', { action });
+        }
+
+        // Manejar cuando el servidor envía los resultados finales
+        socket.on('game-finished', (data) => {
+            showFinalResults(data.finalRanking);
+        });
+
+        // Manejar la redirección solicitada por el host
+        socket.on('redirect-after-game', (data) => {
+            if (!data || !data.action) return;
+            // Puedes mostrar un aviso antes de redirigir
+            if (data.action === 'menu') {
+                alert('El anfitrión ha terminado la partida. Volviendo al menú principal...');
+                showMainScreen();
+            } else if (data.action === 'new') {
+                alert('El anfitrión ha iniciado una nueva partida. Volviendo al menú principal...');
+                showMainScreen();
+                // Si quieres que el host directamente abra "Crear sala" para facilitar:
+                // setTimeout(() => { if (gameState.isHost) showCreateRoom(); }, 300);
+            }
+        });
+
+        // Robustecer showFinalResults para filtrar si finalRanking viene vacío
+        function showFinalResults(finalRanking) {
+            showScreen('finalResultsScreen');
+
+            const tableBody = document.getElementById('finalResultsTableBody');
+            tableBody.innerHTML = '';
+
+            if (!finalRanking || finalRanking.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="3">No hay resultados disponibles.</td></tr>';
+                return;
+            }
+
+            finalRanking.forEach((player, index) => {
+                const row = document.createElement('tr');
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}°`;
+                
+                row.innerHTML = `
+                    <td>${medal}</td>
+                    <td>${player.name}</td>
+                    <td>${player.totalScore || 0}</td>
+                `;
+                
+                if (index === 0) {
+                    row.style.background = 'linear-gradient(45deg, #ffd700, #ffed4e)';
+                    row.style.fontWeight = 'bold';
+                }
+                
+                if (player.id === gameState.currentPlayer.id) {
+                    row.style.border = '3px solid #4facfe';
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+         
+            socket.on("collect-answers", () => {
+                const categories = ['nombre', 'apellido', 'ciudad', 'fruto', 'animal', 'color', 'cosa'];
+                const answers = {};
+                categories.forEach(category => {
+                    answers[category] = document.getElementById(category).value.trim().toLowerCase();
+                });
+                socket.emit("force-answers", { answers });
+            });
+
+
+    </script>
+</body>
+</html>
